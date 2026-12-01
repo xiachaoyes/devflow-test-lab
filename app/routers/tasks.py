@@ -8,17 +8,34 @@ from app.schemas import TaskCreate, TaskListOut, TaskOut, TaskUpdate
 
 router = APIRouter(tags=["tasks"])
 
+# 允许的任务状态流转关系
+ALLOWED_TRANSITIONS = {
+    "todo": {"doing"},
+    "doing": {"done", "todo"},
+    "done": {"todo"},
+}
+
 
 @router.get("/tasks", response_model=TaskListOut)
 def list_tasks(
-    skip: int = Query(default=0, ge=0),
-    limit: int = Query(default=20, ge=1, le=100),
+    page: int | None = Query(default=None, ge=1),
+    size: int = Query(default=20, ge=1, le=100),
+    skip: int | None = Query(default=None, ge=0),
+    limit: int | None = Query(default=None, ge=1, le=100),
+    status: str | None = Query(default=None),
     db: Session = Depends(get_db),
 ) -> TaskListOut:
-    """分页返回任务列表。"""
+    """分页返回任务列表，支持按状态过滤，优先使用 page/size。"""
     query = db.query(Task)
+    if status:
+        query = query.filter(Task.status == status)
     total = query.count()
-    rows = query.order_by(Task.id).offset(skip).limit(limit).all()
+    eff_limit = limit if limit is not None else size
+    if page is not None:
+        offset = page * eff_limit
+    else:
+        offset = skip or 0
+    rows = query.order_by(Task.id).offset(offset).limit(eff_limit).all()
     return TaskListOut(total=total, items=[TaskOut.model_validate(r) for r in rows])
 
 
@@ -43,11 +60,16 @@ def get_task(task_id: int, db: Session = Depends(get_db)) -> TaskOut:
 
 @router.put("/tasks/{task_id}", response_model=TaskOut)
 def update_task(task_id: int, payload: TaskUpdate, db: Session = Depends(get_db)) -> TaskOut:
-    """更新任务字段。"""
+    """更新任务字段，状态流转需符合状态机约束。"""
     row = db.get(Task, task_id)
     if row is None:
         raise HTTPException(status_code=404, detail="任务不存在")
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    data = payload.model_dump(exclude_unset=True)
+    new_status = data.get("status")
+    if new_status is not None and new_status != row.status:
+        if new_status not in ALLOWED_TRANSITIONS.get(row.status, set()):
+            raise HTTPException(status_code=409, detail=f"不允许的状态流转：{row.status} -> {new_status}")
+    for field, value in data.items():
         setattr(row, field, value)
     db.commit()
     db.refresh(row)

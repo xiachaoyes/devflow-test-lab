@@ -51,3 +51,22 @@ def test_list_tasks_pagination() -> None:
     body = resp.json()
     assert body["total"] >= 3
     assert len(body["items"]) == 2
+
+
+def test_status_flow() -> None:
+    task_id = client.post("/api/tasks", json={"title": "状态流转"}).json()["id"]
+    assert client.put(f"/api/tasks/{task_id}", json={"status": "doing"}).json()["status"] == "doing"
+    assert client.put(f"/api/tasks/{task_id}", json={"status": "done"}).json()["status"] == "done"
+
+
+def test_invalid_transition_rejected() -> None:
+    task_id = client.post("/api/tasks", json={"title": "非法流转"}).json()["id"]
+    resp = client.put(f"/api/tasks/{task_id}", json={"status": "done"})
+    assert resp.status_code == 409
+
+
+def test_filter_by_status() -> None:
+    client.post("/api/tasks", json={"title": "过滤任务"})
+    resp = client.get("/api/tasks", params={"status": "todo"})
+    assert resp.status_code == 200
+    assert all(item["status"] == "todo" for item in resp.json()["items"])
