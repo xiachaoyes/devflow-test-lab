@@ -16,3 +16,9 @@ uvicorn app.main:app --reload
 ```
 
 启动后访问 http://127.0.0.1:8000/docs 查看接口文档。
+
+## 持续集成
+
+[![CI](https://github.com/xiachaoyes/devflow-test-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/xiachaoyes/devflow-test-lab/actions/workflows/ci.yml)
+
+每次 push 会自动运行单元测试（CI）与接口契约校验（Integration）。
