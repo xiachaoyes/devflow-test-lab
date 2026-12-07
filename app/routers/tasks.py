@@ -32,7 +32,7 @@ def list_tasks(
     total = query.count()
     eff_limit = limit if limit is not None else size
     if page is not None:
-        offset = page * eff_limit
+        offset = (page - 1) * eff_limit
     else:
         offset = skip or 0
     rows = query.order_by(Task.id).offset(offset).limit(eff_limit).all()

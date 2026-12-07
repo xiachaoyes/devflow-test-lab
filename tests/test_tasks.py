@@ -70,3 +70,10 @@ def test_filter_by_status() -> None:
     resp = client.get("/api/tasks", params={"status": "todo"})
     assert resp.status_code == 200
     assert all(item["status"] == "todo" for item in resp.json()["items"])
+
+
+def test_page_size_pagination() -> None:
+    resp = client.get("/api/tasks", params={"page": 2, "size": 2})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert len(body["items"]) == 2
