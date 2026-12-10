@@ -23,12 +23,15 @@ def list_tasks(
     skip: int | None = Query(default=None, ge=0),
     limit: int | None = Query(default=None, ge=1, le=100),
     status: str | None = Query(default=None),
+    tag: str | None = Query(default=None),
     db: Session = Depends(get_db),
 ) -> TaskListOut:
     """分页返回任务列表，支持按状态过滤，优先使用 page/size。"""
     query = db.query(Task)
     if status:
         query = query.filter(Task.status == status)
+    if tag:
+        query = query.filter(Task.tags.contains(tag))
     total = query.count()
     eff_limit = limit if limit is not None else size
     if page is not None:

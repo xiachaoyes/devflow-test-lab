@@ -10,6 +10,7 @@ class TaskCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(default="", max_length=2000)
     assignee: str | None = Field(default=None, max_length=80)
+    tags: str = Field(default="", max_length=200)
 
 
 class TaskUpdate(BaseModel):
@@ -19,6 +20,7 @@ class TaskUpdate(BaseModel):
     description: str | None = Field(default=None, max_length=2000)
     status: str | None = Field(default=None, max_length=20)
     assignee: str | None = Field(default=None, max_length=80)
+    tags: str | None = Field(default=None, max_length=200)
 
 
 class TaskOut(BaseModel):
@@ -31,6 +33,7 @@ class TaskOut(BaseModel):
     description: str
     status: str
     assignee: str | None
+    tags: str = ""
     created_at: datetime
     updated_at: datetime
 
