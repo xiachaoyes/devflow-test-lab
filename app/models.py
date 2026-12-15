@@ -12,6 +12,15 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+class UserPref(Base):
+    """用户偏好表（草案，未接入路由）。"""
+
+    __tablename__ = "user_prefs"
+
+    user_key: Mapped[str] = mapped_column(String(80), primary_key=True)
+    prefs: Mapped[str] = mapped_column(String(500), default="{}")
+
+
 class Task(Base):
     """任务表：存储待办任务及其状态。"""
 
