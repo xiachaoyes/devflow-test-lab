@@ -77,3 +77,18 @@ def test_page_size_pagination() -> None:
     assert resp.status_code == 200
     body = resp.json()
     assert len(body["items"]) == 2
+
+
+def test_page_size_no_overlap_between_pages() -> None:
+    first = client.get("/api/tasks", params={"page": 1, "size": 3}).json()["items"]
+    second = client.get("/api/tasks", params={"page": 2, "size": 3}).json()["items"]
+    assert first and second
+    first_ids = {item["id"] for item in first}
+    second_ids = {item["id"] for item in second}
+    assert first_ids.isdisjoint(second_ids)
+
+
+def test_page_beyond_total_returns_last_page() -> None:
+    resp = client.get("/api/tasks", params={"page": 99, "size": 5})
+    assert resp.status_code == 200
+    assert len(resp.json()["items"]) > 0
