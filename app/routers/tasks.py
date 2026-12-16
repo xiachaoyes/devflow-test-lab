@@ -52,6 +52,9 @@ def list_tasks(
         offset = (page - 1) * eff_limit
     else:
         offset = skip or 0
+    if offset >= total and total > 0:
+        # 页码超出范围时返回最后一页，避免前端分页器出现空白页
+        offset = max(total - eff_limit, 0)
     rows = query.order_by(Task.id).offset(offset).limit(eff_limit).all()
     return TaskListOut(total=total, items=[TaskOut.model_validate(r) for r in rows])
 
