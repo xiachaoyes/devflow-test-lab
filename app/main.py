@@ -6,11 +6,12 @@ from fastapi import FastAPI, Request
 
 from app.database import Base, engine
 from app.logger import app_logger, request_id_var
-from app.routers import tasks
+from app.routers import health, tasks
 
 app = FastAPI(title="TaskFlow API", version="0.1.0")
 Base.metadata.create_all(bind=engine)
 app.include_router(tasks.router, prefix="/api")
+app.include_router(health.router, prefix="/api")
 
 
 @app.middleware("http")
