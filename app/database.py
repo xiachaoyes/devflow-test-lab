@@ -12,6 +12,18 @@ engine = create_engine(
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
+from sqlalchemy import event as _sa_event
+
+
+@_sa_event.listens_for(engine, "connect")
+def _set_sqlite_pragma(dbapi_connection, connection_record):
+    """SQLite 连接级 PRAGMA 配置：启用外键约束并做查询优化。"""
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.execute("PRAGMA optimize")
+    cursor.close()
+
+
 class Base(DeclarativeBase):
     """SQLAlchemy 声明式基类。"""
 
