@@ -8,6 +8,19 @@ from app.schemas import TaskCreate, TaskListOut, TaskOut, TaskUpdate
 
 router = APIRouter(tags=["tasks"])
 
+
+def validate_pagination(page: int | None, size: int, skip: int | None, limit: int | None) -> None:
+    """统一分页参数校验，错误文案面向前端用户。"""
+    if page is not None and page < 1:
+        raise HTTPException(status_code=422, detail="page 必须从 1 开始")
+    if size < 1:
+        raise HTTPException(status_code=422, detail="size 必须为正整数")
+    if skip is not None and skip < 0:
+        raise HTTPException(status_code=422, detail="skip 不能为负数")
+    if limit is not None and limit < 1:
+        raise HTTPException(status_code=422, detail="limit 必须为正整数")
+
+
 # 允许的任务状态流转关系
 ALLOWED_TRANSITIONS = {
     "todo": {"doing"},
@@ -27,6 +40,7 @@ def list_tasks(
     db: Session = Depends(get_db),
 ) -> TaskListOut:
     """分页返回任务列表，支持按状态过滤，优先使用 page/size。"""
+    validate_pagination(page, size, skip, limit)
     query = db.query(Task)
     if status:
         query = query.filter(Task.status == status)
