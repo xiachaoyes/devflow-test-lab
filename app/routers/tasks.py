@@ -59,7 +59,7 @@ def list_tasks(
 @router.post("/tasks", response_model=TaskOut, status_code=201)
 def create_task(payload: TaskCreate, db: Session = Depends(get_db)) -> TaskOut:
     """创建新任务。"""
-    row = Task(title=payload.title, description=payload.description, assignee=payload.assignee)
+    row = Task(title=payload.title, description=payload.description, assignee=payload.assignee, tags=payload.tags)
     db.add(row)
     db.commit()
     db.refresh(row)
