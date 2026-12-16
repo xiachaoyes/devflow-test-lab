@@ -47,3 +47,7 @@ pip install -r requirements.txt
 | Windows 下热重载失效 | uvicorn 监听机制差异 | 改用 `python -m uvicorn app.main:app --reload` |
 
 部署相关见 [docs/DEPLOY.md](docs/DEPLOY.md)。
+
+## 变更记录
+
+- 2026-12-16: fastapi 0.115.8 / SQLAlchemy 2.0.41 / pytest 8.3.5 补丁升级（安全与缺陷修复）
