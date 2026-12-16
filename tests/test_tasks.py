@@ -77,3 +77,12 @@ def test_page_size_pagination() -> None:
     assert resp.status_code == 200
     body = resp.json()
     assert len(body["items"]) == 2
+
+
+def test_done_task_reopen() -> None:
+    task_id = client.post("/api/tasks", json={"title": "重开任务"}).json()["id"]
+    client.put(f"/api/tasks/{task_id}", json={"status": "doing"})
+    client.put(f"/api/tasks/{task_id}", json={"status": "done"})
+    resp = client.put(f"/api/tasks/{task_id}", json={"status": "todo"})
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "todo"
